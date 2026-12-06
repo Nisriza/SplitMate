@@ -15,6 +15,7 @@ import {
   User
 } from 'lucide-react';
 import { Roommate, Group } from '../types';
+import { isSupabaseConfigured } from '../supabaseClient';
 
 interface LoginPageProps {
   roommates: Roommate[];
@@ -209,6 +210,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           <div className="p-6 sm:p-8 space-y-6">
+            {!isSupabaseConfigured && (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-[11px] font-semibold">
+                Setup required: Supabase is not configured. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your environment (for local dev: <code>.env</code>), then restart/redeploy.
+              </div>
+            )}
 
             {/* BLOCK A: SIGN-IN FLOW */}
             {activeTab === 'login' && (

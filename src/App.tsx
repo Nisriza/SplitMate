@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { supabase } from './supabaseClient';
+import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { Navbar } from './components/Navbar';
 import { LoginPage } from './components/LoginPage';
 import { DashboardPage } from './components/DashboardPage';
@@ -27,13 +27,19 @@ const [reminders, setReminders] = useState<AppReminder[]>([]);
 // Load all data from Supabase on startup
 useEffect(() => {
   const loadAll = async () => {
-    const [{ data: rm }, { data: gr }, { data: ex }, { data: pay }, { data: rem }] = await Promise.all([
-      supabase.from('roommates').select('*'),
-      supabase.from('groups').select('*'),
-      supabase.from('expenses').select('*'),
-      supabase.from('payments').select('*'),
-      supabase.from('reminders').select('*'),
-    ]);
+    if (!isSupabaseConfigured) {
+      console.warn('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+      return;
+    }
+
+    try {
+      const [{ data: rm }, { data: gr }, { data: ex }, { data: pay }, { data: rem }] = await Promise.all([
+        supabase.from('roommates').select('*'),
+        supabase.from('groups').select('*'),
+        supabase.from('expenses').select('*'),
+        supabase.from('payments').select('*'),
+        supabase.from('reminders').select('*'),
+      ]);
 
     if (rm) setRoommates(rm.map((r) => ({
       id: r.id, name: r.name, username: r.username, password: r.password,
@@ -66,6 +72,9 @@ useEffect(() => {
     // Restore last logged in user
     const savedUserId = localStorage.getItem('splitmate_current_user_id');
     if (savedUserId) setCurrentRoommateId(savedUserId);
+    } catch (err) {
+      console.error('Failed to load data from Supabase:', err);
+    }
   };
   loadAll();
 }, []); 
