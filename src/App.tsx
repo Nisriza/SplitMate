@@ -260,34 +260,67 @@ useEffect(() => {
   const handleJoinGroup = async (joinCode: string): Promise<{ success: boolean; error?: string; alreadyJoined?: boolean }> => {
   if (!currentRoommateId) return { success: false, error: 'Not logged in' };
   const codeClean = (joinCode || '').trim().toUpperCase();
+  if (!codeClean) return { success: false, error: 'Please enter a suite code.' };
 
   // Check local first
   let targetGroup = groups.find(
     (g) => (g.joinCode || '').toUpperCase() === codeClean || (g.id || '').toUpperCase() === codeClean
   );
 
- if (!targetGroup) {
-  const { data } = await supabase
-    .from('groups')
-    .select('*')
-    .eq('join_code', codeClean)
-    .single();
+  if (!targetGroup) {
+    const { data, error } = await supabase
+      .from('groups')
+      .select('*')
+      .ilike('join_code', codeClean)
+      .maybeSingle();
 
-  if (data) {
-    targetGroup = {
-      id: data.id, name: data.name, type: data.type,
-      houseNo: data.house_no, roommateIds: data.roommate_ids,
-      joinCode: data.join_code,
-    };
-    setGroups((prev) => {
-      const exists = prev.find((g) => g.id === targetGroup!.id);
-      return exists ? prev : [...prev, targetGroup!];
-    });
+    if (error) {
+      console.error('Join group lookup failed:', error);
+      return { success: false, error: `Suite lookup failed: ${error.message}` };
+    }
+
+    if (data) {
+      targetGroup = {
+        id: data.id,
+        name: data.name,
+        type: data.type,
+        houseNo: data.house_no,
+        roommateIds: Array.isArray(data.roommate_ids) ? data.roommate_ids : [],
+        joinCode: data.join_code,
+      };
+      setGroups((prev) => {
+        const exists = prev.find((g) => g.id === targetGroup!.id);
+        return exists ? prev : [...prev, targetGroup!];
+      });
+    }
   }
-}
+
+  // Fallback: allow joining by group ID if needed
+  if (!targetGroup) {
+    const { data, error } = await supabase
+      .from('groups')
+      .select('*')
+      .eq('id', codeClean)
+      .maybeSingle();
+
+    if (!error && data) {
+      targetGroup = {
+        id: data.id,
+        name: data.name,
+        type: data.type,
+        houseNo: data.house_no,
+        roommateIds: Array.isArray(data.roommate_ids) ? data.roommate_ids : [],
+        joinCode: data.join_code,
+      };
+      setGroups((prev) => {
+        const exists = prev.find((g) => g.id === targetGroup!.id);
+        return exists ? prev : [...prev, targetGroup!];
+      });
+    }
+  }
 
   if (!targetGroup) {
-    return { success: false, error: 'Suite code lookup failed! Group not found.' };
+    return { success: false, error: 'Suite code lookup failed! Group not found. Check the code and make sure the group creator has Supabase set up.' };
   }
 
   if (targetGroup.roommateIds.includes(currentRoommateId)) {
@@ -297,18 +330,24 @@ useEffect(() => {
 
   const updatedIds = [...targetGroup.roommateIds, currentRoommateId];
 
-await supabase.from('groups')
-  .update({ roommate_ids: updatedIds })
-  .eq('id', targetGroup.id);
+  const { error: updateError } = await supabase
+    .from('groups')
+    .update({ roommate_ids: updatedIds })
+    .eq('id', targetGroup.id);
 
-setGroups((prev) =>
-  prev.map((g) =>
-    g.id === targetGroup!.id
-      ? { ...g, roommateIds: updatedIds }
-      : g
-  )
-);
-setActiveGroupId(targetGroup.id);
+  if (updateError) {
+    console.error('Join group update failed:', updateError);
+    return { success: false, error: `Could not join suite: ${updateError.message}` };
+  }
+
+  setGroups((prev) =>
+    prev.map((g) =>
+      g.id === targetGroup!.id
+        ? { ...g, roommateIds: updatedIds }
+        : g
+    )
+  );
+  setActiveGroupId(targetGroup.id);
 
   // Notify other roommates
   const otherRoommateIds = targetGroup.roommateIds;
