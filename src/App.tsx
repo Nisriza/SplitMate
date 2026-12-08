@@ -202,11 +202,17 @@ useEffect(() => {
     joinCode,
   };
 
-  await supabase.from('groups').insert({
+  const { error } = await supabase.from('groups').insert({
     id: newGroup.id, name: newGroup.name, type: newGroup.type,
     house_no: newGroup.houseNo, roommate_ids: newGroup.roommateIds,
     join_code: newGroup.joinCode,
   });
+
+  if (error) {
+    console.error('Create group failed:', error);
+    alert(`Could not create suite in database: ${error.message}. Check Supabase setup/RLS policies.`);
+    return;
+  }
 
   setGroups((prev) => [...prev, newGroup]);
   setActiveGroupId(newGroup.id);
