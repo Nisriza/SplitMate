@@ -60,7 +60,7 @@ export interface AppReminder {
   isRead: boolean;
 }
 
-export type AppPage = 'login' | 'dashboard' | 'add-expense' | 'expense-summary' | 'payment-status';
+export type AppPage = 'home' | 'login' | 'dashboard' | 'add-expense' | 'expense-summary' | 'payment-status';
 
 export interface SplitMateState {
   currentRoommateId: string | null;

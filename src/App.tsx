@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { Navbar } from './components/Navbar';
+import { HomePage } from './components/HomePage';
 import { LoginPage } from './components/LoginPage';
 import { DashboardPage } from './components/DashboardPage';
 import { AddExpensePage } from './components/AddExpensePage';
@@ -15,7 +16,7 @@ import { Roommate, Group, Expense, PaymentActivity, AppPage, AppReminder } from 
 
 
 export default function App() {
- const [currentPage, setCurrentPage] = useState<AppPage>('login');
+ const [currentPage, setCurrentPage] = useState<AppPage>('home');
 const [roommates, setRoommates] = useState<Roommate[]>([]);
 const [groups, setGroups] = useState<Group[]>([]);
 const [activeGroupId, setActiveGroupId] = useState<string>('');
@@ -118,11 +119,11 @@ useEffect(() => {
       )
     : [];
 
-  // Route back to sign-in page if no active user profiles
+  // Route guests to homepage/login and signed-in users to dashboard
   useEffect(() => {
-    if (!currentRoommateId && currentPage !== 'login') {
-      setCurrentPage('login');
-    } else if (currentRoommateId && currentPage === 'login') {
+    if (!currentRoommateId && currentPage !== 'home' && currentPage !== 'login') {
+      setCurrentPage('home');
+    } else if (currentRoommateId && (currentPage === 'home' || currentPage === 'login')) {
       setCurrentPage('dashboard');
     }
   }, [currentRoommateId, currentPage]);
@@ -135,7 +136,7 @@ useEffect(() => {
 
   const handleLogout = () => {
     setCurrentRoommateId(null);
-    setCurrentPage('login');
+    setCurrentPage('home');
   };
 
   // Update a roommate's custom bank coordinates
@@ -518,6 +519,10 @@ setPayments((prev) => [newPayment, ...prev]);
 
       {/* Pages Container with subtle transitions */}
       <main className="flex-grow">
+        {currentPage === 'home' && !currentRoommate && (
+          <HomePage onGetStarted={() => setCurrentPage('login')} />
+        )}
+
         {currentPage === 'login' && (
           <LoginPage
             roommates={roommates}
@@ -526,6 +531,7 @@ setPayments((prev) => [newPayment, ...prev]);
             onSelectUser={handleSelectUser}
             onAddRoommate={handleRegisterRoommate}
             onSelectGroup={handleSelectGroup}
+            onBackToHome={() => setCurrentPage('home')}
           />
         )}
 

@@ -12,7 +12,8 @@ import {
   Sparkles,
   LogIn,
   Check,
-  User
+  User,
+  ArrowLeft
 } from 'lucide-react';
 import { Roommate, Group } from '../types';
 import { isSupabaseConfigured } from '../supabaseClient';
@@ -29,6 +30,7 @@ interface LoginPageProps {
     avatarColor: string
   ) => void;
   onSelectGroup: (groupId: string) => void;
+  onBackToHome?: () => void;
 }
 
 const AVATAR_COLORS = [
@@ -48,6 +50,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onSelectUser,
   onAddRoommate,
   onSelectGroup,
+  onBackToHome,
 }) => {
   // Tabs: 'login' | 'register'
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
@@ -153,18 +156,34 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-linear-to-b from-slate-50 via-white to-blue-50/20">
       <div className="max-w-md w-full space-y-6">
+        {onBackToHome && (
+          <button
+            id="back-to-home-btn"
+            type="button"
+            onClick={onBackToHome}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to home
+          </button>
+        )}
         
         {/* Unified Visual Brand Logo */}
-        <div className="text-center space-y-2 animate-fade-in">
-          <div className="mx-auto h-14 w-14 flex items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-550 text-white shadow-lg shadow-blue-150 relative overflow-hidden group">
-            <Building2 className="w-7 h-7 relative z-10 transition-transform group-hover:scale-110" />
+        <div className="text-center space-y-3 animate-fade-in">
+          <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-550 text-white shadow-md shadow-blue-100 relative overflow-hidden group">
+            <Building2 className="w-6 h-6 relative z-10 transition-transform group-hover:scale-110" />
             <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           </div>
-          <h2 className="font-display font-black text-3xl tracking-tight text-slate-850">
-            Split<span className="text-blue-600">Mate</span>
-          </h2>
-          <p className="text-slate-500 text-xs max-w-sm mx-auto">
-            The frictionless, transparent shared expense system for modern suites. Balance accounts, track bills, and stay square.
+          <div className="space-y-1">
+            <h2 className="font-display font-black text-2xl sm:text-[28px] tracking-tight text-slate-850">
+              Split<span className="text-blue-600">Mate</span>
+            </h2>
+            <p className="text-sm sm:text-[15px] font-semibold text-slate-600">
+              Split the bill, keep the bond.
+            </p>
+          </div>
+          <p className="text-slate-500 text-xs max-w-sm mx-auto leading-5">
+            Sign in to track shared expenses, see balances clearly, and settle up with less hassle.
           </p>
         </div>
 

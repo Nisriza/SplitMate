@@ -13,12 +13,9 @@ import {
   LogOut, 
   Menu, 
   X,
-  UserCheck,
   Bell,
-  Check,
   Smartphone,
-  CheckCircle,
-  AlertCircle
+  CheckCircle
 } from 'lucide-react';
 import { Roommate, Group, AppPage, AppReminder } from '../types';
 
@@ -258,9 +255,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               </>
             ) : (
-              <div className="flex items-center space-x-1.5 text-xs font-medium text-slate-400 uppercase tracking-wider font-mono bg-blue-50/50 px-3 py-1 rounded-full border border-blue-100/40 text-blue-600/80">
-                <UserCheck className="w-3.5 h-3.5" />
-                <span>Secure Billing Vault</span>
+              <div className="flex items-center gap-2">
+                {currentPage !== 'login' ? (
+                  <button
+                    id="nav-login-cta-btn"
+                    onClick={() => setCurrentPage('login')}
+                    className="inline-flex items-center rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition-colors cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                ) : (
+                  <button
+                    id="nav-home-btn"
+                    onClick={() => setCurrentPage('home')}
+                    className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    Home
+                  </button>
+                )}
               </div>
             )}
           </div>
